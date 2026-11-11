@@ -142,6 +142,19 @@
   });
   input.addEventListener("input", function () { input.setCustomValidity(""); });
 
+  // Wörter des Jahres: the year shows its words in the chart
+  document.querySelectorAll(".yw-year").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!data) return;  // not loaded yet: the hash is read once it is
+      e.preventDefault();
+      chosen = [];
+      a.getAttribute("href").slice(3).split(",").map(decodeURIComponent)
+        .filter(function (w) { return lookup[w.toLowerCase()]; }).forEach(add);
+      draw(); renderLegend();
+      document.getElementById("verlauf").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   fetch(chart.getAttribute("data-src")).then(function (r) { return r.json(); }).then(function (d) {
     data = d; prepare(d);
     var fromHash = /^#w=/.test(location.hash) ? location.hash.slice(3).split(",").map(decodeURIComponent) : null;
